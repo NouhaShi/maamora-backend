@@ -12,13 +12,21 @@ return Application::configure(basePath: dirname(__DIR__))
         commands: __DIR__.'/../routes/console.php',
         health: '/up',
     )
-    ->withMiddleware(function (Middleware $middleware): void {
-        $middleware->api(append: [
-            \App\Http\Middleware\MeasureExecutionTime::class,
-        ]);
-    })
+   ->withMiddleware(function (Middleware $middleware): void {
+    $middleware->statefulApi();
+
+    $middleware->api(append: [
+        \App\Http\Middleware\MeasureExecutionTime::class,
+    ]);
+})
     ->withExceptions(function (Exceptions $exceptions): void {
-        $exceptions->shouldRenderJsonWhen(
-            fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
-        );
-    })->create();
+    $exceptions->shouldRenderJsonWhen(
+        fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
+    );
+
+    $exceptions->dontFlash([
+        'current_password',
+        'password',
+        'password_confirmation',
+    ]);
+})->create();
