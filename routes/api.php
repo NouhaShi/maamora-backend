@@ -17,6 +17,7 @@ Route::middleware('auth:sanctum')->group(function () {
     // Authentication
     Route::post('/logout', [AuthController::class, 'logout']);
     Route::get('/user', [AuthController::class, 'user']);
+    Route::put('/change-password', [AuthController::class, 'changePassword']);
 
     // Dashboard
     Route::get('/dashboard', [DashboardController::class, 'index']);
@@ -52,5 +53,9 @@ Route::middleware('auth:sanctum')->group(function () {
         '/dashboard/notifications',
         [NotificationController::class, 'latest']
     );
+    Route::get(
+    '/notifications/unread-count',
+    [NotificationController::class, 'unreadCount']
+);
 
 });

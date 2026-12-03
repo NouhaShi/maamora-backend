@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
 
 class AuthController extends Controller
 {
@@ -49,4 +50,33 @@ class AuthController extends Controller
             'user' => $request->user(),
         ]);
     }
+    public function changePassword(Request $request)
+{
+    $validated = $request->validate([
+        'current_password' => 'required|string',
+        'new_password' => [
+            'required',
+            'string',
+            'min:8',
+            'regex:/[A-Z]/',
+            'regex:/[0-9]/',
+            'confirmed',
+        ],
+    ]);
+
+    $user = $request->user();
+
+    if (!Hash::check($validated['current_password'], $user->password)) {
+        return response()->json([
+            'message' => 'The current password is incorrect.',
+        ], 422);
+    }
+
+    $user->password = $validated['new_password'];
+    $user->save();
+
+    return response()->json([
+        'message' => 'Password updated successfully.',
+    ]);
+}
 }
